@@ -74,14 +74,17 @@ source "proxmox-iso" "factory" {
 
   disks {
     disk_size    = local.current_size.disk
-    storage_pool = "local-lvm"
+    storage_pool = var.proxmox_storage
     type         = "scsi"
   }
 
   scsi_controller = "virtio-scsi-single"
 
+  cloud_init              = true
+  cloud_init_storage_pool = var.proxmox_storage
+
   network_adapters {
-    bridge = "vmbr0"
+    bridge = var.proxmox_network
     model  = "virtio"
   }
 

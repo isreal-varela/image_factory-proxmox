@@ -40,3 +40,18 @@ variable "ssh_password" {
   type      = string
   sensitive = true
 }
+
+variable "proxmox_storage" {
+  type    = string
+  default = "local-zfs"
+}
+
+variable "proxmox_network" {
+  type    = string
+  default = "vmbr0"
+}
+
+variable "vm_id" {
+  type    = number
+  default = 100
+}

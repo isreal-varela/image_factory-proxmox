@@ -17,7 +17,7 @@ locals {
 
   # ISO Mapping
   iso_map = {
-    "rocky-9"  = "local:iso/Rocky-9.7-x86_64-dvd.iso"
+    "rocky-9"  = "local:iso/Rocky-9.9-x86_64-dvd.iso"
     "rocky-10" = "local:iso/Rocky-10.1-x86_64-dvd1.iso"
     "rhel-9"   = "local:iso/rhel-9.6-x86_64-boot.iso"
   }
@@ -35,6 +35,7 @@ source "proxmox-iso" "factory" {
 
   node = var.proxmox_node
 
+  vm_id                = var.vm_id
   vm_name              = "${var.distro}-${var.version}-${var.size}"
   template_description = "${var.distro}-${var.version}, generated on ${timestamp()}"
 
@@ -43,9 +44,24 @@ source "proxmox-iso" "factory" {
   memory = local.current_size.memory
 
   cpu_type = "host"
+  os       = "l26"
+
+  # UEFI
+  bios    = "ovmf"
+  machine = "q35"
+  efi_config {
+    efi_storage_pool  = var.proxmox_storage
+    efi_type          = "4m"
+    pre_enrolled_keys = true # Secure Boot
+  }
+
+  cloud_init              = true
+  cloud_init_storage_pool = var.proxmox_storage
+  cloud_init_disk_type    = "scsi"
 
   boot_iso {
-    type         = "scsi"
+    type         = "sata"
+    index        = 0
     iso_file     = local.current_iso
     unmount      = true
     iso_checksum = "none"
@@ -53,16 +69,18 @@ source "proxmox-iso" "factory" {
 
   disks {
     disk_size    = local.current_size.disk
-    storage_pool = "local-lvm"
+    storage_pool = var.proxmox_storage
     type         = "scsi"
   }
 
   scsi_controller = "virtio-scsi-single"
 
   network_adapters {
-    bridge = "vmbr0"
+    bridge = var.proxmox_network
     model  = "virtio"
   }
+
+  boot = "order=scsi0;sata0" # empty disk falls through to the ISO
 
   # Define the port range for the Kickstart server
   http_port_min  = 8800
@@ -70,8 +88,10 @@ source "proxmox-iso" "factory" {
   http_directory = "http"
 
   # Dynamic Kickstart Path
+  # GRUB: pick "Install" (skip media test), edit the kernel line, boot
+  boot_wait = "10s"
   boot_command = [
-    "<tab><up> text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/${var.distro}-${var.version}-ks.cfg rd.live.check=0<enter><wait>"
+    "<up>e<down><down><end> inst.text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/${var.distro}-${var.version}-ks.cfg<leftCtrlOn>x<leftCtrlOff>"
   ]
 
   # SSH for provisioning

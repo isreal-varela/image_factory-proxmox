@@ -3,7 +3,7 @@
 ```
 .
 ├── README.md                # Documentation and setup guide
-├── build.sh                 # Wrapper script to run builds with flags
+├── build                 # Wrapper script to run builds with flags
 ├── builds/
 │   ├── main.pkr.hcl         # Core logic (source & build blocks)
 │   └── variables.pkr.hcl    # All variable declarations
@@ -30,7 +30,9 @@ An automated Packer-based project to build Rocky Linux and RHEL golden images on
 
 ## 🛠  Prerequisites
 * **Proxmox VE Cluster** (with API Token)
-* **Packer 1.15.0+** installed on the build host
+* **Packer 1.15.0+** installed on the build host (`packer init builds` once)
+* **Rocky 9.9 DVD ISO** in `local:iso` on the build node
+* Images boot **UEFI** (OVMF, q35, Secure Boot keys) and include a cloud-init drive; template VMID defaults to `100`
 * **Firewall Access**: Port `8800` open on the build host for HTTP kickstart delivery.
 
 ## Infra Configuration
@@ -42,11 +44,11 @@ You will need to update lab vars if taking this to another ProxMox cluster
 proxmox_url = "https://192.168.1.11:8006/api2/json"
 
 # Lab Environment Settings
-proxmox_node     = "pve-01"
-proxmox_storage  = "local-lvm"
+proxmox_node     = "pve1"
+proxmox_storage  = "local-zfs"
 proxmox_network  = "vmbr0"
 
-# Default Build Settings (Overridden by build.sh)
+# Default Build Settings (Overridden by build)
 distro  = "rocky"
 version = "9"
 size    = "small"
@@ -69,11 +71,11 @@ ssh_password = "YOUR_SAFE_PASSWORD"
 
 1. Build Default (Rocky 9 - Small)
 ```
-./build.sh
+./build
 ```
 2. Build Specific Configuration
 ```
-./build.sh -d rhel -v 9 -s large
+./build -d rhel -v 9 -s large
 ```
 Options:
 ```
@@ -88,7 +90,9 @@ The scripts/common_setup.sh runs automatically to:
 
 Remove unique machine IDs.
 
-Clear shell history and dnf cache.
+Remove SSH host keys and reset cloud-init.
+
+Clear shell history, logs and dnf cache.
 
 Prepare Cloud-Init for the first boot.
 

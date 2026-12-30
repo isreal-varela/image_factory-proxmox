@@ -20,11 +20,20 @@ locals {
     "rocky-9"  = "local:iso/Rocky-9.9-x86_64-dvd.iso"
     "rocky-10" = "local:iso/Rocky-10.1-x86_64-dvd1.iso"
     "rhel-9"   = "local:iso/rhel-9.6-x86_64-boot.iso"
+    "rhel-10"  = "local:iso/rhel-10.2-x86_64-dvd.iso"
   }
 
   # Determine final values
   current_size = local.sizes[var.size]
   current_iso  = local.iso_map["${var.distro}-${var.version}"]
+
+  # Kickstart URL shared by all boot styles
+  ks_url = "http://{{ .HTTPIP }}:{{ .HTTPPort }}/${var.distro}-${var.version}-ks.cfg"
+
+  # UEFI/GRUB (EL9 and EL10): pick "Install" (skip media test), edit the kernel line, boot
+  boot_command = [
+    "<up>e<down><down><end> inst.text inst.ks=${local.ks_url}<leftCtrlOn>x<leftCtrlOff>"
+  ]
 }
 
 source "proxmox-iso" "factory" {
@@ -87,12 +96,12 @@ source "proxmox-iso" "factory" {
   http_port_max  = 8800
   http_directory = "http"
 
-  # Dynamic Kickstart Path
-  # GRUB: pick "Install" (skip media test), edit the kernel line, boot
-  boot_wait = "10s"
-  boot_command = [
-    "<up>e<down><down><end> inst.text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/${var.distro}-${var.version}-ks.cfg<leftCtrlOn>x<leftCtrlOff>"
-  ]
+  boot_wait    = "10s"
+  boot_command = local.boot_command
+
+  # Proxmox API task timeout (VM stop/start, template conversion) - default 1m is
+  # tight on a loaded node; the post-install reboot itself takes ~60-90s.
+  task_timeout = "5m"
 
   # SSH for provisioning
   ssh_username = var.ssh_username

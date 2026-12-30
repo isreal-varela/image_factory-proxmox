@@ -22,6 +22,16 @@ variable "proxmox_node" {
   type = string
 }
 
+variable "proxmox_storage" {
+  type    = string
+  default = "local-zfs"
+}
+
+variable "proxmox_network" {
+  type    = string
+  default = "vmbr0"
+}
+
 variable "proxmox_api_token_id" {
   type = string
 }
@@ -39,16 +49,6 @@ variable "ssh_username" {
 variable "ssh_password" {
   type      = string
   sensitive = true
-}
-
-variable "proxmox_storage" {
-  type    = string
-  default = "local-zfs"
-}
-
-variable "proxmox_network" {
-  type    = string
-  default = "vmbr0"
 }
 
 variable "vm_id" {

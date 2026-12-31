@@ -4,6 +4,7 @@ crash.log
 
 # Secret variables
 *.pkrvars.hcl
+!vars/lab.pkrvars.hcl
 vars/secrets.pkr.hcl
 
 # OS generated files

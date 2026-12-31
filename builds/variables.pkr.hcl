@@ -5,12 +5,12 @@ variable "distro" {
 
 variable "version" {
   type    = string
-  default = "9"
+  default = "10"
 }
 
 variable "size" {
   type    = string
-  default = "small" # small, medium, large
+  default = "small" # small, medium, large, xl, 2xl
 }
 
 # Credentials (populated via pkrvars file)

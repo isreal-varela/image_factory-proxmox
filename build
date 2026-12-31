@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Default values
 DISTRO="rocky"
-VERSION="9"
+VERSION="10"
 SIZE="small"
 VARS_DIR="vars"
 
@@ -11,8 +11,8 @@ VARS_DIR="vars"
 usage() {
   echo "Usage: $0 [-d distro] [-v version] [-s size]"
   echo "  -d : OS Distro (rocky, rhel) - default: $DISTRO"
-  echo "  -v : OS Version (8, 9)       - default: $VERSION"
-  echo "  -s : VM Size (small, medium, large) - default: $SIZE"
+  echo "  -v : OS Version (9, 10)      - default: $VERSION"
+  echo "  -s : VM Size (small, medium, large, xl, 2xl) - default: $SIZE"
   exit 1
 }
 

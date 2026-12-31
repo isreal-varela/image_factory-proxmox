@@ -11,14 +11,16 @@ locals {
   # Hardware Profiles (DRY sizing)
   sizes = {
     "small"  = { cores = 1, memory = 2048, disk = "20G" }
-    "medium" = { cores = 2, memory = 4096, disk = "40G" }
-    "large"  = { cores = 4, memory = 8192, disk = "80G" }
+    "medium" = { cores = 2, memory = 4096, disk = "50G" }
+    "large"  = { cores = 4, memory = 8192, disk = "120G" }
+    "xl"     = { cores = 8, memory = 16384, disk = "250G" }
+    "2xl"    = { cores = 16, memory = 32768, disk = "500G" }
   }
 
   # ISO Mapping
   iso_map = {
     "rocky-9"  = "local:iso/Rocky-9.9-x86_64-dvd.iso"
-    "rocky-10" = "local:iso/Rocky-10.1-x86_64-dvd1.iso"
+    "rocky-10" = "local:iso/Rocky-10.3-x86_64-dvd1.iso"
     "rhel-9"   = "local:iso/rhel-9.6-x86_64-boot.iso"
     "rhel-10"  = "local:iso/rhel-10.2-x86_64-dvd.iso"
   }

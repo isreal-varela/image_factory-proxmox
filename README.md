@@ -8,6 +8,7 @@
 │   ├── main.pkr.hcl         # Core logic (source & build blocks)
 │   └── variables.pkr.hcl    # All variable declarations
 ├── http/
+│   ├── rocky-10-ks.cfg      # Rocky 10 Kickstart
 │   ├── rocky-9-ks.cfg       # Rocky 9 Kickstart
 │   ├── rhel-9-ks.cfg        # RHEL 9 Kickstart
 │   └── common-post.sh       # Shared post-install scripts - Currently Empty
@@ -24,14 +25,14 @@ An automated Packer-based project to build Rocky Linux and RHEL golden images on
 
 ## 🚀 Features
 * **Multi-Distro Support**: Easily switch between Rocky and RHEL.
-* **Hardware Profiles**: Choice of `small`, `medium`, or `large` VM specs.
+* **Hardware Profiles**: Choice of `small`, `medium`, `large`, `xl`, or `2xl` VM specs.
 * **DRY Architecture**: Uses HCL locals and maps to prevent code duplication.
 * **Secure**: Sensitive credentials are kept in a separate, ignored variables file.
 
 ## 🛠  Prerequisites
 * **Proxmox VE Cluster** (with API Token)
 * **Packer 1.15.0+** installed on the build host (`packer init builds` once)
-* **Rocky 9.9 DVD ISO** in `local:iso` on the build node
+* **Rocky 10.3 DVD ISO** in `local:iso` on the build node
 * Images boot **UEFI** (OVMF, q35, Secure Boot keys) and include a cloud-init drive; template VMID defaults to `100`
 * **Firewall Access**: Port `8800` open on the build host for HTTP kickstart delivery.
 
@@ -50,7 +51,7 @@ proxmox_network  = "vmbr0"
 
 # Default Build Settings (Overridden by build)
 distro  = "rocky"
-version = "9"
+version = "10"
 size    = "small"
 ```
 
@@ -69,7 +70,7 @@ ssh_password = "YOUR_SAFE_PASSWORD"
 ```
 ## 🏗  Usage
 
-1. Build Default (Rocky 9 - Small)
+1. Build Default (Rocky 10 - Small)
 ```
 ./build
 ```
@@ -81,9 +82,9 @@ Options:
 ```
 -d: Distro (rocky or rhel)
 
--v: Version (8 or 9)
+-v: Version (9 or 10)
 
--s: Size (small, medium, or large)
+-s: Size (small, medium, large, xl, or 2xl)
 ```
 ## 🧹 Cleanup & Maintenance
 The scripts/common_setup.sh runs automatically to:

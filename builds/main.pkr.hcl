@@ -29,6 +29,9 @@ locals {
   current_size = local.sizes[var.size]
   current_iso  = local.iso_map["${var.distro}-${var.version}"]
 
+  # One-element list turns the hardening steps on
+  harden = var.distro == "rocky" && var.version == "10" ? [1] : []
+
   # Kickstart URL shared by all boot styles
   ks_url = "http://{{ .HTTPIP }}:{{ .HTTPPort }}/${var.distro}-${var.version}-ks.cfg"
 
@@ -113,6 +116,25 @@ source "proxmox-iso" "factory" {
 
 build {
   sources = ["source.proxmox-iso.factory"]
+
+  # STIG hardening (Rocky 10 only); runs before the cleanup script
+  dynamic "provisioner" {
+    for_each = local.harden
+    labels   = ["shell"]
+    content {
+      script = "scripts/harden.sh"
+    }
+  }
+
+  dynamic "provisioner" {
+    for_each = local.harden
+    labels   = ["file"]
+    content {
+      direction   = "download"
+      source      = "/tmp/stig-report.html"
+      destination = "reports/stig-${var.distro}-${var.version}-${var.size}.html"
+    }
+  }
 
   # Common provisioning for ALL distros
   provisioner "shell" {

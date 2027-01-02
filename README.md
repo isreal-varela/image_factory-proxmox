@@ -86,6 +86,9 @@ Options:
 
 -s: Size (small, medium, large, xl, or 2xl)
 ```
+## STIG hardening
+Rocky 10 builds run `scripts/harden.sh` (DISA STIG profile; skipped rules are listed in the script). The scan report is saved to `reports/`.
+
 ## 🧹 Cleanup & Maintenance
 The scripts/common_setup.sh runs automatically to:
 

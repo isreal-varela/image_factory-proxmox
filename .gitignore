@@ -1,4 +1,5 @@
 # Packer cache and plugins
+reports/
 .packer/
 crash.log
 

@@ -2,6 +2,17 @@
 # Seal the image so every clone gets its own identity
 set -euo pipefail
 
+sudo rm -f /tmp/stig-report.html # already copied to the build host
+
+. /etc/os-release
+if [[ $ID == rocky && $VERSION_ID == 10* ]]; then
+  echo ">>> Removing old kernels"
+  old=$(dnf repoquery --installonly --latest-limit=-1 -q)
+  if [[ -n $old ]]; then
+    sudo dnf -y remove $old # unquoted: one argument per package
+  fi
+fi
+
 echo ">>> Cleaning dnf cache"
 sudo dnf clean all
 sudo rm -rf /var/cache/dnf
